@@ -82,7 +82,7 @@ final class LRCParserTests: XCTestCase {
 
 - [ ] **Step 2: Run to verify failure**
 
-Run: `swift test from the package root.`
+Run: `swift test` from the package root.
 Expected: build FAIL (`LRCParser` undefined).
 
 - [ ] **Step 3: Implement**
