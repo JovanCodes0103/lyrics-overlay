@@ -1,8 +1,14 @@
+<p align="center">
+  <img src="assets/logo.png" width="160" alt="Lyrics Overlay logo">
+</p>
+
 # Lyrics Overlay
 
 Floating macOS menubar app that shows live, time-synced lyrics for the
 currently playing Spotify track. Karaoke-like overlay that never blocks your
 clicks, never steals focus, and follows you across spaces.
+
+Zero dependencies. No API keys. No account. Pure Swift + AppKit/SwiftUI.
 
 ## Quick start
 
@@ -27,6 +33,16 @@ Quit from the menubar icon: ♫ → Quit LyricsOverlay.
 - **Sync:** every 500ms, the app reads the player position and highlights the
   matching lyric line. Line-level progress animates smoothly.
 
+## Moving the panel
+
+- Enable **Drag Mode** in the menubar (this turns click-through off; with
+  click-through on, macOS passes all mouse events through the panel).
+- Drag the panel anywhere. While dragging near a screen edge or corner, a
+  colored outline previews the snap target — [Rectangle](https://rectangleapp.com)-style:
+  edges snap to top/bottom/left/right positions, corners to quarter positions.
+  Release to snap. Works on whichever monitor the cursor is on.
+- **Reset Position** returns the panel to its default corner.
+
 ## Menubar controls
 
 | Menu     | Options                    |
@@ -36,7 +52,10 @@ Quit from the menubar icon: ♫ → Quit LyricsOverlay.
 | Accent   | Violet, Rose, Cyan, Lime, Gold, White  |
 | Font Size| Small (26), Medium (34), Large (44), Huge (56) |
 | Opacity  | 60%, 80%, 100%                         |
-| Click-through | Toggle: pass clicks through or allow dragging |
+| Shape    | Square, Rounded, Pill                  |
+| Size     | Small (0.7×), Medium (1×), Large (1.35×), X-Large (1.8×) |
+| Drag Mode | Toggle: drag the panel (click-through off) or pass clicks through |
+| Reset Position | Clear a dragged position, return to the default corner |
 
 All settings persist to
 `~/Library/Application Support/LyricsOverlay/config.json`.
@@ -53,12 +72,20 @@ All settings persist to
 ## Build & test
 
 ```bash
-swift test               # 29 unit tests
+swift test               # 34 unit tests
 swift build -c release   # release binary only
 bash scripts/make_app.sh # full .app bundle with codesign
 ```
 
-**Requirements:** macOS 27+ (or 14+), Xcode 27, Spotify desktop app.
+**Requirements:** macOS 14+, Swift 6 toolchain (Xcode 16+), Spotify desktop app.
+
+## Privacy
+
+- No API keys, no tokens, no accounts, no telemetry, no analytics.
+- The only network calls are lyrics lookups to `lrclib.net`, sending the
+  artist and track name of the song currently playing.
+- Spotify state is read locally via AppleScript; nothing is sent to Spotify.
+- Settings stay on your machine in `~/Library/Application Support/LyricsOverlay/`.
 
 ## Project layout
 
@@ -76,11 +103,12 @@ Sources/LyricsOverlay/
   Theme.swift             Accent color + background materials
   Layouts.swift           3 layout views
   LyricOverlayView.swift  Layout switch
-  OverlayPanel.swift      NSPanel subclass (floating, transparent, click-through)
+  OverlayPanel.swift      NSPanel: floating, click-through, drag, edge snapping
   MenubarController.swift NSStatusItem + config menu
   AppDelegate.swift       Wiring
   main.swift              Entry point
-Tests/LyricsOverlayTests/ 29 XCTest tests
+Tests/LyricsOverlayTests/ 34 XCTest tests
+assets/                   Logo (SVG + PNG)
 scripts/
   Info.plist              Bundle metadata (LSUIElement etc.)
   make_app.sh             Build, bundle, ad-hoc codesign
