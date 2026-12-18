@@ -1,6 +1,15 @@
 import SwiftUI
 import AppKit
 
+/// NSHostingView that turns any mouse-down into a window drag.
+/// Without this, borderless panels can't be dragged; isMovableByWindowBackground
+/// is unreliable once a hosting view fills the content area.
+private final class DraggableHostingView<Content: View>: NSHostingView<Content> {
+    override func mouseDown(with event: NSEvent) {
+        window?.performDrag(with: event)
+    }
+}
+
 final class OverlayPanel: NSPanel {
     private var store: LyricsStore
     private var config: AppConfig
@@ -23,14 +32,13 @@ final class OverlayPanel: NSPanel {
         isOpaque = false
         backgroundColor = .clear
         hasShadow = false
-        isMovable = false
-        isMovableByWindowBackground = !config.clickThrough
+        isMovable = true
         hidesOnDeactivate = false
         becomesKeyOnlyIfNeeded = true
         collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary, .stationary]
         ignoresMouseEvents = config.clickThrough
 
-        contentView = NSHostingView(rootView: LyricOverlayView(store: store, config: config))
+        contentView = DraggableHostingView(rootView: LyricOverlayView(store: store, config: config))
         reposition()
         orderFrontRegardless()
 
@@ -53,8 +61,7 @@ final class OverlayPanel: NSPanel {
     func apply(config: AppConfig) {
         self.config = config
         ignoresMouseEvents = config.clickThrough
-        isMovableByWindowBackground = !config.clickThrough
-        if let hv = contentView as? NSHostingView<LyricOverlayView> {
+        if let hv = contentView as? DraggableHostingView<LyricOverlayView> {
             hv.rootView = LyricOverlayView(store: store, config: config)
         }
         reposition()
