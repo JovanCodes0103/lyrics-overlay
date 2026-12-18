@@ -10,7 +10,19 @@ clicks, never steals focus, and follows you across spaces.
 
 Zero dependencies. No API keys. No account. Pure Swift + AppKit/SwiftUI.
 
-## Quick start
+## Download
+
+Grab **[LyricsOverlay.dmg](https://github.com/JovanCodes0103/lyrics-overlay/releases/latest/download/LyricsOverlay.dmg)**
+from the latest release, open it, and drag **LyricsOverlay** into **Applications**.
+
+The app is ad-hoc signed (not notarized), so macOS Gatekeeper blocks the first
+launch. To open it: right-click the app → **Open** → **Open**, or run:
+
+```bash
+xattr -dr com.apple.quarantine /Applications/LyricsOverlay.app
+```
+
+## Quick start (build from source)
 
 ```bash
 bash scripts/make_app.sh
@@ -75,6 +87,7 @@ All settings persist to
 swift test               # 34 unit tests
 swift build -c release   # release binary only
 bash scripts/make_app.sh # full .app bundle with codesign
+bash scripts/make_dmg.sh # distributable disk image
 ```
 
 **Requirements:** macOS 14+, Swift 6 toolchain (Xcode 16+), Spotify desktop app.
@@ -112,4 +125,5 @@ assets/                   Logo (SVG + PNG)
 scripts/
   Info.plist              Bundle metadata (LSUIElement etc.)
   make_app.sh             Build, bundle, ad-hoc codesign
+  make_dmg.sh             Distributable disk image
 ```
