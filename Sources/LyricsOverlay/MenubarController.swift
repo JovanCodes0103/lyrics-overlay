@@ -109,6 +109,32 @@ final class MenubarController: NSObject {
         opItem.submenu = opMenu
         menu.addItem(opItem)
 
+        // shape submenu
+        let shapeItem = NSMenuItem(title: "Shape", action: nil, keyEquivalent: "")
+        let shapeMenu = NSMenu()
+        for s in AppConfig.Shape.allCases {
+            let it = NSMenuItem(title: s.displayName, action: #selector(pickShape(_:)), keyEquivalent: "")
+            it.target = self
+            it.representedObject = s
+            it.state = configStore.config.shape == s ? .on : .off
+            shapeMenu.addItem(it)
+        }
+        shapeItem.submenu = shapeMenu
+        menu.addItem(shapeItem)
+
+        // size submenu
+        let sizeItem = NSMenuItem(title: "Size", action: nil, keyEquivalent: "")
+        let sizeMenu = NSMenu()
+        for (label, scale) in [("Small", 0.7), ("Medium", 1.0), ("Large", 1.35), ("X-Large", 1.8)] {
+            let it = NSMenuItem(title: label, action: #selector(pickSize(_:)), keyEquivalent: "")
+            it.target = self
+            it.representedObject = scale
+            it.state = abs(configStore.config.panelScale - scale) < 0.01 ? .on : .off
+            sizeMenu.addItem(it)
+        }
+        sizeItem.submenu = sizeMenu
+        menu.addItem(sizeItem)
+
         // click-through toggle
         let ctItem = NSMenuItem(title: "Click-through (drag to reposition)", action: #selector(toggleClickThrough), keyEquivalent: "")
         ctItem.target = self
@@ -159,6 +185,17 @@ final class MenubarController: NSObject {
         saveAndApply()
     }
 
+    @objc private func pickShape(_ sender: NSMenuItem) {
+        guard let s = sender.representedObject as? AppConfig.Shape else { return }
+        configStore.config.shape = s
+        saveAndApply()
+    }
+    @objc private func pickSize(_ sender: NSMenuItem) {
+        guard let s = sender.representedObject as? Double else { return }
+        configStore.config.panelScale = s
+        saveAndApply()
+    }
+
     @objc private func resetPosition() {
         configStore.config.positionX = nil
         configStore.config.positionY = nil
@@ -201,6 +238,15 @@ extension AppConfig.Theme {
         case .dark:     return "Dark"
         case .light:    return "Light"
         case .vibrancy: return "Vibrancy"
+        }
+    }
+}
+extension AppConfig.Shape {
+    var displayName: String {
+        switch self {
+        case .square:  return "Square"
+        case .rounded: return "Rounded"
+        case .pill:    return "Pill"
         }
     }
 }

@@ -26,6 +26,16 @@ private func statusText(_ store: LyricsStore) -> String {
     }
 }
 
+/// Corner radius for the config's shape. Pill returns half the short side so
+/// rounded-rect clipping forms a capsule.
+private func shapeRadius(_ shape: AppConfig.Shape, shortSide: CGFloat) -> CGFloat {
+    switch shape {
+    case .square:  return 0
+    case .rounded: return 12
+    case .pill:    return shortSide / 2
+    }
+}
+
 @MainActor
 private func trackLabel(_ store: LyricsStore) -> String {
     guard let t = store.track else { return "" }
@@ -57,7 +67,7 @@ struct KaraokeBarView: View {
         .padding(.vertical, 16)
         .frame(width: 720, height: 130)
         .background(Theme.background(config.theme))
-        .cornerRadius(18)
+        .cornerRadius(shapeRadius(config.shape, shortSide: 130))
         .opacity(config.opacity)
     }
 }
@@ -91,7 +101,7 @@ struct FloatingPillView: View {
         .frame(width: 320)
         .frame(minHeight: 100)
         .background(Theme.background(config.theme))
-        .cornerRadius(22)
+        .cornerRadius(shapeRadius(config.shape, shortSide: 110))
         .opacity(config.opacity)
     }
 }
@@ -138,7 +148,7 @@ struct FullPanelView: View {
         .padding(28)
         .frame(width: 560, height: 360)
         .background(Theme.background(config.theme))
-        .cornerRadius(24)
+        .cornerRadius(shapeRadius(config.shape, shortSide: 360))
         .opacity(config.opacity)
     }
 }

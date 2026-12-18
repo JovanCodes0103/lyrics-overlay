@@ -1,6 +1,12 @@
 import SwiftUI
 import AppKit
 
+private extension NSPoint {
+    func distance(to other: NSPoint) -> CGFloat {
+        hypot(self.x - other.x, self.y - other.y)
+    }
+}
+
 /// NSHostingView that turns any mouse-down into a window drag.
 /// Without this, borderless panels can't be dragged; isMovableByWindowBackground
 /// is unreliable once a hosting view fills the content area.
@@ -55,13 +61,44 @@ final class OverlayPanel: NSPanel {
         // User drag only: programmatic moves are flagged above; with click-through
         // on, the panel ignores all mouse events, so nothing can drag it.
         guard !programmaticMove, !config.clickThrough else { return }
-        onUserMove?(frame.origin)
+
+        let origin = frame.origin
+        // Snap to nearest screen edge anchor when close enough (magnetic drag).
+        if let snap = nearestAnchor(to: origin), snap.distance(to: origin) <= 28 {
+            setFrame(NSRect(origin: snap, size: frame.size), display: true, animate: false)
+            onUserMove?(snap)
+            return
+        }
+        onUserMove?(origin)
+    }
+
+    /// Edge anchors: bottom-center, top-center, center-left, center-right.
+    private func nearestAnchor(to origin: NSPoint) -> NSPoint? {
+        guard let f = NSScreen.main?.visibleFrame else { return nil }
+        let (w, h) = size(for: config.layout)
+        let m: CGFloat = 24
+        let anchors = [
+            NSPoint(x: f.midX - w / 2, y: f.minY + m),            // bottom
+            NSPoint(x: f.midX - w / 2, y: f.maxY - h - m),        // top
+            NSPoint(x: f.minX + m, y: f.midY - h / 2),            // left
+            NSPoint(x: f.maxX - w - m, y: f.midY - h / 2),        // right
+        ]
+        return anchors.min { $0.distance(to: origin) < $1.distance(to: origin) }
     }
 
     func apply(config: AppConfig) {
+        // Rebuild the SwiftUI root only when a visual setting changed, not on
+        // every drag: rebuilding mid-drag flickers the panel.
+        let visualChanged = config.layout != self.config.layout
+            || config.theme != self.config.theme
+            || config.accentHex != self.config.accentHex
+            || config.fontSize != self.config.fontSize
+            || config.opacity != self.config.opacity
+            || config.shape != self.config.shape
+            || config.panelScale != self.config.panelScale
         self.config = config
         ignoresMouseEvents = config.clickThrough
-        if let hv = contentView as? DraggableHostingView<LyricOverlayView> {
+        if visualChanged, let hv = contentView as? DraggableHostingView<LyricOverlayView> {
             hv.rootView = LyricOverlayView(store: store, config: config)
         }
         reposition()
@@ -99,10 +136,11 @@ final class OverlayPanel: NSPanel {
     }
 
     private func size(for layout: AppConfig.Layout) -> (CGFloat, CGFloat) {
+        let s = CGFloat(config.panelScale)
         switch layout {
-        case .karaokeBar:   return (720, 130)
-        case .floatingPill: return (320, 110)
-        case .fullPanel:    return (560, 360)
+        case .karaokeBar:   return (720 * s, 130 * s)
+        case .floatingPill: return (320 * s, 110 * s)
+        case .fullPanel:    return (560 * s, 360 * s)
         }
     }
 }

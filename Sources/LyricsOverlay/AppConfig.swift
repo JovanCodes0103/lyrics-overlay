@@ -10,6 +10,9 @@ public struct AppConfig: Codable, Equatable, Sendable {
     public enum Corner: String, Codable, CaseIterable, Sendable {
         case topLeading, topTrailing, bottomLeading, bottomTrailing, bottomCenter, topCenter
     }
+    public enum Shape: String, Codable, CaseIterable, Sendable {
+        case square, rounded, pill
+    }
 
     public var layout: Layout = .karaokeBar
     public var theme: Theme = .dark
@@ -18,6 +21,9 @@ public struct AppConfig: Codable, Equatable, Sendable {
     public var opacity: Double = 0.9
     public var clickThrough: Bool = true
     public var corner: Corner = .bottomCenter
+    public var shape: Shape = .rounded
+    /// Panel size multiplier. 0.7 = small, 1.0 = default, 1.35 = large, 1.8 = xlarge.
+    public var panelScale: Double = 1.0
     /// Custom overlay origin (global screen coords). Nil = corner anchoring.
     public var positionX: Double?
     public var positionY: Double?
