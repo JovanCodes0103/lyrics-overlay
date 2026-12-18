@@ -18,6 +18,9 @@ public struct AppConfig: Codable, Equatable, Sendable {
     public var opacity: Double = 0.9
     public var clickThrough: Bool = true
     public var corner: Corner = .bottomCenter
+    /// Custom overlay origin (global screen coords). Nil = corner anchoring.
+    public var positionX: Double?
+    public var positionY: Double?
 
     public init() {}
 }

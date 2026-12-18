@@ -110,10 +110,16 @@ final class MenubarController: NSObject {
         menu.addItem(opItem)
 
         // click-through toggle
-        let ctItem = NSMenuItem(title: "Click-through", action: #selector(toggleClickThrough), keyEquivalent: "")
+        let ctItem = NSMenuItem(title: "Click-through (drag to reposition)", action: #selector(toggleClickThrough), keyEquivalent: "")
         ctItem.target = self
         ctItem.state = configStore.config.clickThrough ? .on : .off
         menu.addItem(ctItem)
+
+        // reset dragged position
+        let resetItem = NSMenuItem(title: "Reset Position", action: #selector(resetPosition), keyEquivalent: "")
+        resetItem.target = self
+        resetItem.isEnabled = configStore.config.positionX != nil
+        menu.addItem(resetItem)
 
         menu.addItem(.separator())
         let quitItem = NSMenuItem(title: "Quit LyricsOverlay", action: #selector(quit), keyEquivalent: "q")
@@ -150,6 +156,12 @@ final class MenubarController: NSObject {
     }
     @objc private func toggleClickThrough() {
         configStore.config.clickThrough.toggle()
+        saveAndApply()
+    }
+
+    @objc private func resetPosition() {
+        configStore.config.positionX = nil
+        configStore.config.positionY = nil
         saveAndApply()
     }
 

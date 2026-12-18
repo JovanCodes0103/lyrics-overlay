@@ -20,6 +20,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         store = LyricsStore(monitor: monitor, fetcher: fetcher)
         panel = OverlayPanel(config: configStore.config, store: store)
 
+        panel.onUserMove = { [weak configStore] origin in
+            configStore?.config.positionX = origin.x
+            configStore?.config.positionY = origin.y
+            configStore?.save()
+        }
+
         monitor.$event
             .sink { [weak store] in store?.tick($0) }
             .store(in: &cancellables)
