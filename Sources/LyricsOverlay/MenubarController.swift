@@ -135,11 +135,11 @@ final class MenubarController: NSObject {
         sizeItem.submenu = sizeMenu
         menu.addItem(sizeItem)
 
-        // click-through toggle
-        let ctItem = NSMenuItem(title: "Click-through (drag to reposition)", action: #selector(toggleClickThrough), keyEquivalent: "")
-        ctItem.target = self
-        ctItem.state = configStore.config.clickThrough ? .on : .off
-        menu.addItem(ctItem)
+        // drag mode: when checked, the panel follows the mouse (click-through off)
+        let dragItem = NSMenuItem(title: "Drag Mode", action: #selector(toggleClickThrough), keyEquivalent: "")
+        dragItem.target = self
+        dragItem.state = configStore.config.clickThrough ? .off : .on
+        menu.addItem(dragItem)
 
         // reset dragged position
         let resetItem = NSMenuItem(title: "Reset Position", action: #selector(resetPosition), keyEquivalent: "")
